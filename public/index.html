@@ -232,6 +232,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .linkbox input { font-size: 13px; }
 .hint { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.45; }
 </style>
+<script src="https://bgameworld.com/visit.js" defer></script>
 </head>
 <body>
 <noscript>
@@ -1049,6 +1050,7 @@ function next() {
 }
 
 function finishDay() {
+  window.dispatchEvent(new CustomEvent("bgw:finished", { detail: { game: "lingoezy" } })); // BGameWorld: suggest next games
   const s = store.get('streak', { count: 0, last: '' });
   const y = new Date(); y.setDate(y.getDate() - 1);
   if (s.last !== today) {
