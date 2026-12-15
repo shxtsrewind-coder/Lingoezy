@@ -1,6 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <script>
+      // Moved from lingoezy.bgameworld.com: once per browser, copy over what this game saved
+      // there (see __bgw-handover.html), then reload so the game picks it up.
+      (function () {
+        var OLD = "https:/" + "/lingoezy.bgameworld.com", // kept apart so link updates leave it alone
+            FLAG = "bgw-moved:lingoezy", TRIES = FLAG + ":tries";
+        if (location.hostname !== "bgameworld.com") return;
+        try { if (localStorage.getItem(FLAG)) return; var n = +(localStorage.getItem(TRIES) || 0); if (n >= 3) return; localStorage.setItem(TRIES, n + 1); } catch (e) { return; }
+        var frame = document.createElement("iframe"), done = false;
+        function finish(changed) {
+          if (done) return; done = true;
+          removeEventListener("message", onMessage); frame.remove();
+          if (changed === undefined) return; // no answer: try again next visit
+          try { localStorage.setItem(FLAG, "1"); localStorage.removeItem(TRIES); } catch (e) {}
+          if (changed) location.reload();
+        }
+        function onMessage(e) {
+          if (e.origin !== OLD || !e.data || e.data.bgwHandover !== 1) return;
+          var items = e.data.items || {}, changed = false;
+          for (var k in items) try { if (localStorage.getItem(k) !== items[k]) { localStorage.setItem(k, items[k]); changed = true; } } catch (x) {}
+          finish(changed);
+        }
+        addEventListener("message", onMessage);
+        frame.hidden = true; frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
+        frame.src = OLD + "/__bgw-handover.html";
+        document.documentElement.appendChild(frame);
+        setTimeout(function () { finish(); }, 8000);
+      })();
+    </script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -8,7 +38,7 @@
 <title>Lingoezy — Daily False Friends Translation Quiz</title>
 <meta name="description" content="Pick the right translation from four look-alike words, and don't get fooled by false friends. Ten words a day, each between two random languages: English, Spanish, French, Portuguese, German and Italian.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://lingoezy.bgameworld.com/">
+<link rel="canonical" href="https://bgameworld.com/play/lingoezy/">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121213">
 <meta name="author" content="bgameworld.com">
@@ -18,8 +48,8 @@
 <meta property="og:title" content="Lingoezy — Daily False Friends Translation Quiz">
 <meta property="og:description" content="Pick the right translation from four look-alike words, and don't get fooled by false friends. Ten new words every day.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://lingoezy.bgameworld.com/">
-<meta property="og:image" content="https://lingoezy.bgameworld.com/og-image.jpg">
+<meta property="og:url" content="https://bgameworld.com/play/lingoezy/">
+<meta property="og:image" content="https://bgameworld.com/play/lingoezy/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,15 +60,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lingoezy — Daily False Friends Translation Quiz">
 <meta name="twitter:description" content="Pick the right translation from four look-alike words, and don't get fooled by false friends. Ten new words every day.">
-<meta name="twitter:image" content="https://lingoezy.bgameworld.com/og-image.jpg">
+<meta name="twitter:image" content="https://bgameworld.com/play/lingoezy/og-image.jpg">
 <meta name="twitter:image:alt" content="Lingoezy — an index card reading EMBARAZADA with a red FOOLED stamp">
 
 <!-- Icons & home-screen install -->
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/play/lingoezy/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/play/lingoezy/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/play/lingoezy/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/play/lingoezy/apple-touch-icon.png">
+<link rel="manifest" href="/play/lingoezy/site.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lingoezy">
@@ -49,8 +79,8 @@
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "Lingoezy",
-  "url": "https://lingoezy.bgameworld.com/",
-  "image": "https://lingoezy.bgameworld.com/og-image.jpg",
+  "url": "https://bgameworld.com/play/lingoezy/",
+  "image": "https://bgameworld.com/play/lingoezy/og-image.jpg",
   "description": "Pick the right translation from four look-alike words, and don't get fooled by false friends. Ten words a day, each between two random languages: English, Spanish, French, Portuguese, German and Italian.",
   "genre": ["Quiz", "Word Game", "Language"],
   "gamePlatform": "Web browser",
@@ -239,7 +269,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   <h1>Lingoezy — a free daily translation quiz</h1>
   <p>Pick the right translation from four real words that look alike. Some are false friends: <em>embarazada</em> looks like “embarrassed” but means pregnant. Ten words a day, each from one random language into another, across English, Spanish, French, Brazilian Portuguese, German and Italian, the same for every player, plus endless practice and quizzes you can write for your friends. Lingoezy needs JavaScript to play.</p>
   <div data-bgw-more-games data-game="lingoezy">
-  <p>More free games at <a href="https://bgameworld.com/">bgameworld.com</a>: <a href="https://wordezy.bgameworld.com/">Wordezy</a>, <a href="https://wordezysearch.bgameworld.com/">Wordezy Search</a>, <a href="https://wordezyscramble.bgameworld.com/">Wordezy Scramble</a>, <a href="https://wordezyladder.bgameworld.com/">Wordezy Ladder</a>, <a href="https://sortezy.bgameworld.com/">Sortezy</a>, <a href="https://linkezy.bgameworld.com/">Linkezy</a>, <a href="https://whenandwhere.bgameworld.com/">When &amp; Where</a>.</p>
+  <p>More free games at <a href="https://bgameworld.com/">bgameworld.com</a>: <a href="https://bgameworld.com/play/wordezy/">Wordezy</a>, <a href="https://bgameworld.com/play/wordezy-search/">Wordezy Search</a>, <a href="https://bgameworld.com/play/wordezy-scramble/">Wordezy Scramble</a>, <a href="https://bgameworld.com/play/wordezy-ladder/">Wordezy Ladder</a>, <a href="https://bgameworld.com/play/sortezy/">Sortezy</a>, <a href="https://bgameworld.com/play/linkezy/">Linkezy</a>, <a href="https://bgameworld.com/play/when-and-where/">When &amp; Where</a>.</p>
   </div>
 </noscript>
 
@@ -330,7 +360,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 const SUPABASE_URL = '';
 const SUPABASE_ANON_KEY = '';
 const LAUNCH_DATE = '2026-10-11';
-const SITE = /bgameworld\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://lingoezy.bgameworld.com/';
+const SITE = /bgameworld\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://bgameworld.com/play/lingoezy/';
 
 // Lingoezy core: word bank, false-friend traps, look-alike decoys, daily set.
 
