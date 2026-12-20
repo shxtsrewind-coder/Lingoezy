@@ -324,6 +324,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   </section>
 
   <section id="makeView" hidden>
+    <div class="form" id="makeGate" hidden>
+      <p class="hint" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px">Members only</p>
+      <h2 style="margin:4px 0 8px">Join free to make a quiz</h2>
+      <p class="hint">Making a quiz and sending it to a friend is for BGameWorld members. Joining is free and takes a minute: an email, a 6-digit code, no password.</p>
+      <div class="btn-row"><a class="btn primary" id="gateJoin" href="/join/">Join free</a><a class="btn" id="gateLogin" href="/join/?mode=login">Sign in</a><button class="btn" type="button" id="gatePlay">Play today's quiz</button></div>
+    </div>
     <form class="form" id="makeForm" novalidate>
       <p class="hint">Write one word, its translation and three decoys that look convincing. You get a link that anyone can open to try it.</p>
       <div class="field"><label for="mkLang">Translate into</label><select id="mkLang"></select></div>
@@ -1006,10 +1012,29 @@ function show(view) {
   $('makeView').hidden = view !== 'make';
 }
 
+// Making a quiz is for BGameWorld members: the shared sign-in (bgw-auth.N cookies), not a guest session.
+function isMember() {
+  let raw = '';
+  const ck = n => { const p = document.cookie.split('; ').find(x => x.startsWith(n + '=')); return p == null ? null : p.slice(n.length + 1); };
+  for (let i = 0, v; (v = ck('bgw-auth.' + i)) !== null; i++) raw += v;
+  try { raw = raw ? decodeURIComponent(raw) : (localStorage.getItem('bgw-auth') || ''); } catch (e) { raw = ''; }
+  try { const s = JSON.parse(raw); return !!(s && s.user && !s.user.is_anonymous); } catch (e) { return false; }
+}
 async function start(m) {
   mode = m; setModeButtons(); renderMeta();
   today = dateKey(new Date());
-  if (m === 'make') { show('make'); prepMake(); return; }
+  if (m === 'make') {
+    show('make');
+    const ok = isMember();
+    $('makeGate').hidden = ok; $('makeForm').hidden = !ok;
+    if (ok) prepMake();
+    else {
+      const next = encodeURIComponent(location.origin + location.pathname + '#make');
+      $('gateJoin').href = 'https://bgameworld.com/join/?next=' + next;
+      $('gateLogin').href = 'https://bgameworld.com/join/?mode=login&next=' + next;
+    }
+    return;
+  }
   if (m === 'practice') {
     practiceRun = 0; practiceSeen = 0;
     show('play'); $('progress').hidden = true; $('runLine').hidden = false;
@@ -1266,6 +1291,7 @@ $('modeMake').onclick = () => { custom = null; start('make'); };
 $('nextBtn').onclick = next;
 $('sumPractice').onclick = () => start('practice');
 $('sumMake').onclick = () => start('make');
+$('gatePlay').onclick = () => start('daily');
 document.addEventListener('keydown', e => {
   if (!$('playView').hidden && !answered && ['1', '2', '3', '4'].includes(e.key) && current) answer(current.options[Number(e.key) - 1].w);
   else if (!$('playView').hidden && answered && e.key === 'Enter' && document.activeElement !== $('nextBtn')) next();
