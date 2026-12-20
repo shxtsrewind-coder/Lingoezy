@@ -346,6 +346,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <strong>Your quiz is ready</strong>
       <input id="mkLink" readonly aria-label="Quiz link">
       <div class="btn-row">
+        <button class="btn primary" id="mkShare" hidden>Send to a friend</button>
         <button class="btn" id="mkCopy">Copy link</button>
         <a class="btn" id="mkWa" target="_blank" rel="noopener">WhatsApp</a>
         <button class="btn" id="mkTry">Try it</button>
@@ -1242,6 +1243,9 @@ $('makeForm').addEventListener('submit', e => {
   $('mkOut').hidden = false;
   $('mkCopy').onclick = () => copyText(url, $('mkCopy'), 'Copy link');
   $('mkTry').onclick = () => playCustom({ l, e: en, a, d, by: by || undefined });
+  const msg = `Can you translate “${en}” into ${LANGS[l].name}? Most people get fooled 👀`;
+  $('mkShare').hidden = !navigator.share;
+  $('mkShare').onclick = () => navigator.share({ title: 'Lingoezy quiz', text: msg, url }).catch(() => {});
   store.set('made', store.get('made', 0) + 1);
 });
 
@@ -1270,7 +1274,8 @@ setInterval(() => { if (dateKey(new Date()) !== today && mode === 'daily' && !cu
 
 const h = location.hash.slice(1);
 const fromLink = h.startsWith('q-') ? decodeQuiz(h.slice(2)) : null;
-if (fromLink) playCustom(fromLink); else start('daily');
+// #make opens the quiz maker straight away (linked from bgameworld.com/play/make/).
+if (fromLink) playCustom(fromLink); else if (h === 'make') start('make'); else start('daily');
 </script>
 </body>
 </html>
